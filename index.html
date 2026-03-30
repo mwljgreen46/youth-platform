@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>青年谏言平台 · 桌面版</title>
+  <style>
+    :root {
+      --primary:       #5b6af0;
+      --primary-dark:  #4454e0;
+      --primary-light: #eef0fe;
+      --success:       #06d6a0;
+      --danger:        #ef476f;
+      --warning:       #f59e0b;
+      --bg:            #f4f6ff;
+      --card:          #ffffff;
+      --text:          #2d3a5c;
+      --text-muted:    #8590a8;
+      --border:        #e2e7ff;
+      --radius:        14px;
+      --radius-sm:     8px;
+      --shadow:        0 4px 24px rgba(91,106,240,.10);
+      --shadow-md:     0 8px 32px rgba(91,106,240,.16);
+      --transition:    all .25s cubic-bezier(.4,0,.2,1);
+      --sidebar-w:     240px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{font-size:15px}
+    body{font-family:'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex}
+    a{color:inherit;text-decoration:none}
+    button{cursor:pointer;border:none;outline:none;font-family:inherit}
+    input,select,textarea{font-family:inherit;font-size:.95rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:9px 13px;background:#fff;color:var(--text);transition:var(--transition);width:100%}
+    input:focus,select:focus,textarea:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px rgba(91,106,240,.13)}
+    label{font-size:.88rem;color:var(--text-muted);margin-bottom:5px;display:block}
+
+    /* SIDEBAR */
+    #sidebar{width:var(--sidebar-w);min-height:100vh;background:linear-gradient(160deg,#3a3fa5 0%,#5b6af0 60%,#8b5cf6 100%);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;box-shadow:4px 0 24px rgba(91,106,240,.18)}
+    .sb-logo{padding:28px 20px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.15)}
+    .sb-logo .ico{width:42px;height:42px;background:rgba(255,255,255,.25);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px}
+    .sb-logo .t1{color:#fff;font-size:1rem;font-weight:700;line-height:1.3}
+    .sb-logo .t2{color:rgba(255,255,255,.6);font-size:.75rem}
+    .sb-logo .t3{display:inline-block;background:rgba(255,255,255,.2);color:#fff;font-size:.7rem;padding:1px 8px;border-radius:99px;margin-top:3px}
+    .nav-group{padding:16px 12px 0;flex:1}
+    .nav-lbl{color:rgba(255,255,255,.45);font-size:.72rem;font-weight:600;letter-spacing:.08em;padding:0 8px 8px;text-transform:uppercase}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);color:rgba(255,255,255,.8);font-size:.9rem;margin-bottom:3px;transition:var(--transition);cursor:pointer}
+    .nav-item:hover{background:rgba(255,255,255,.15);color:#fff}
+    .nav-item.active{background:rgba(255,255,255,.22);color:#fff;font-weight:600}
+    .nav-item .ni{font-size:18px;width:24px;text-align:center}
+    .sb-foot{padding:16px;border-top:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.45);font-size:.73rem;text-align:center}
+    .sb-switch{margin:12px;background:rgba(255,255,255,.12);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:8px;cursor:pointer;transition:var(--transition);color:#fff;font-size:.82rem}
+    .sb-switch:hover{background:rgba(255,255,255,.2)}
+    .sb-switch .sw-dot{width:8px;height:8px;border-radius:50%;background:var(--success);flex-shrink:0}
+
+    /* MAIN */
+    #main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+    .topbar{background:#fff;border-bottom:1px solid var(--border);padding:14px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+    .topbar-title{font-size:1.1rem;font-weight:700}
+    .topbar-right{display:flex;align-items:center;gap:12px}
+    .t-tag{font-size:.78rem;background:var(--primary-light);color:var(--primary);padding:4px 12px;border-radius:99px;font-weight:600}
+    .page{padding:28px 32px;flex:1}
+
+    /* CARDS */
+    .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;border:1px solid var(--border)}
+    .card-title{font-size:1rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+    .ct-ico{width:28px;height:28px;background:var(--primary-light);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--primary)}
+
+    /* STAT */
+    .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:24px}
+    .stat-card{border-radius:var(--radius);padding:20px 22px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden;box-shadow:var(--shadow);transition:var(--transition);cursor:default}
+    .stat-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+    .stat-card::after{content:'';position:absolute;right:-12px;top:-12px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.12)}
+    .sc1{background:linear-gradient(135deg,#5b6af0,#8b5cf6);color:#fff}
+    .sc2{background:linear-gradient(135deg,#f9a26c,#f06595);color:#fff}
+    .sc3{background:linear-gradient(135deg,#06d6a0,#118ab2);color:#fff}
+    .sc4{background:linear-gradient(135deg,#ef476f,#f9a26c);color:#fff}
+    .s-lbl{font-size:.82rem;opacity:.85}
+    .s-val{font-size:2rem;font-weight:800;line-height:1}
+    .s-sub{font-size:.75rem;opacity:.7}
+    .s-ico{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:36px;opacity:.3}
+
+    /* TABLE */
+    .tbl-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:.88rem}
+    thead tr{background:#f7f8ff}
+    th{padding:11px 14px;font-weight:600;color:var(--text-muted);text-align:left;border-bottom:1.5px solid var(--border)}
+    td{padding:12px 14px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
+    tbody tr:last-child td{border-bottom:none}
+    tbody tr:hover td{background:var(--primary-light)}
+
+    /* BADGE */
+    .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:600}
+    .badge::before{content:'';width:6px;height:6px;border-radius:50%;flex-shrink:0}
+    .b-pending{background:#fff8e1;color:var(--warning)}.b-pending::before{background:var(--warning)}
+    .b-approved{background:#e6faf5;color:var(--success)}.b-approved::before{background:var(--success)}
+    .b-rejected{background:#ffeef2;color:var(--danger)}.b-rejected::before{background:var(--danger)}
+
+    /* BUTTONS */
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 20px;border-radius:var(--radius-sm);font-size:.88rem;font-weight:600;transition:var(--transition);border:1.5px solid transparent}
+    .btn-primary{background:linear-gradient(135deg,#5b6af0,#8b5cf6);color:#fff;box-shadow:0 3px 12px rgba(91,106,240,.35)}
+    .btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(91,106,240,.45)}
+    .btn-success{background:var(--success);color:#fff}.btn-success:hover{background:#05b98e}
+    .btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{background:#d63a61}
+    .btn-outline{background:#fff;color:var(--primary);border-color:var(--primary)}.btn-outline:hover{background:var(--primary-light)}
+    .btn-ghost{background:transparent;color:var(--text-muted)}.btn-ghost:hover{background:var(--primary-light);color:var(--primary)}
+    .btn-sm{padding:5px 13px;font-size:.8rem}
+
+    /* FORM */
+    .f-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .f-grp{display:flex;flex-direction:column;gap:6px}
+    .f-grp.s2{grid-column:span 2}
+    .req{color:var(--danger);margin-left:2px}
+
+    /* QUICK */
+    .quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+    .qc{border-radius:var(--radius);padding:18px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;transition:var(--transition);border:1.5px solid var(--border);background:#fff;text-align:center}
+    .qc:hover{border-color:var(--primary);background:var(--primary-light);transform:translateY(-2px);box-shadow:var(--shadow)}
+    .qc .qi{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px}
+    .qc .ql{font-size:.88rem;font-weight:600}
+    .qc .qd{font-size:.75rem;color:var(--text-muted)}
+    .qi1{background:linear-gradient(135deg,#eef0fe,#d8dcff)}
+    .qi2{background:linear-gradient(135deg,#fff4e6,#ffe0b2)}
+    .qi3{background:linear-gradient(135deg,#e6faf5,#b2f2e0)}
+    .qi4{background:linear-gradient(135deg,#fce4ec,#f8bbd0)}
+
+    /* MODAL */
+    .mo{position:fixed;inset:0;background:rgba(30,30,60,.45);z-index:1000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(3px);animation:fadeIn .2s ease}
+    .mo-box{background:#fff;border-radius:var(--radius);box-shadow:0 20px 60px rgba(91,106,240,.22);padding:28px;width:560px;max-width:95vw;max-height:85vh;overflow-y:auto;animation:slideUp .25s ease}
+    .mo-lg{width:720px}
+    .mo-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+    .mo-title{font-size:1.05rem;font-weight:700}
+    .mo-x{background:none;font-size:22px;color:var(--text-muted);padding:0 4px}.mo-x:hover{color:var(--text)}
+    .mo-ft{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+
+    /* TOAST */
+    #tc{position:fixed;top:20px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+    .toast{padding:12px 20px;border-radius:var(--radius-sm);font-size:.88rem;font-weight:600;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.12);animation:slideIn .3s ease;display:flex;align-items:center;gap:8px}
+    .ts-ok{background:linear-gradient(135deg,#06d6a0,#118ab2)}
+    .ts-err{background:linear-gradient(135deg,#ef476f,#f9a26c)}
+    .ts-info{background:linear-gradient(135deg,#5b6af0,#8b5cf6)}
+    @keyframes slideIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+
+    /* POSTER */
+    .poster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+    .poster-card{border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--border);transition:var(--transition);cursor:pointer}
+    .poster-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+    .p-img{width:100%;height:160px;background:linear-gradient(135deg,var(--primary-light),#d8dcff);display:flex;align-items:center;justify-content:center;font-size:48px;object-fit:cover}
+    .p-body{padding:14px 16px}
+    .p-mo{font-size:.75rem;color:var(--primary);font-weight:600}
+    .p-ttl{font-size:.92rem;font-weight:700;margin:4px 0}
+    .p-stat{font-size:.78rem;color:var(--text-muted)}
+
+    /* MISC */
+    .sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+    .sec-t{font-size:1rem;font-weight:700}
+    .city-tag{display:inline-block;background:var(--primary-light);color:var(--primary);border-radius:99px;padding:2px 9px;font-size:.75rem;font-weight:600;margin:2px}
+    .city-tag.all{background:linear-gradient(135deg,#5b6af0,#8b5cf6);color:#fff}
+    .empty{text-align:center;padding:40px 20px}
+    .empty .ei{font-size:48px;margin-bottom:12px;opacity:.5}
+    .empty .et{color:var(--text-muted);font-size:.9rem}
+    .dl{font-size:.78rem;color:var(--text-muted);margin-bottom:3px}
+    .dv{font-size:.95rem}
+    .g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .upload-area{border:2px dashed var(--border);border-radius:var(--radius);padding:32px;text-align:center;cursor:pointer;transition:var(--transition);background:#fafbff}
+    .upload-area:hover{border-color:var(--primary);background:var(--primary-light)}
+    .upload-prev img{width:100%;height:200px;object-fit:contain;background:#f0f0f0}
+    .id-card{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 18px;border:2px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:var(--transition);background:#fff;text-align:center}
+    .id-card:hover,.id-card.sel{border-color:var(--primary);background:var(--primary-light)}
+    .city-cbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;max-height:240px;overflow-y:auto}
+    .city-cb{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:var(--radius-sm);font-size:.83rem;cursor:pointer}
+    .city-cb:hover{background:var(--primary-light)}
+    .city-cb input{width:auto}
+    .divider{border:none;border-top:1px solid var(--border);margin:16px 0}
+    .tabs{display:flex;gap:4px;border-bottom:2px solid var(--border);margin-bottom:20px}
+    .tab-i{padding:9px 18px;font-size:.88rem;font-weight:600;color:var(--text-muted);border-radius:var(--radius-sm) var(--radius-sm) 0 0;cursor:pointer;transition:var(--transition);position:relative;bottom:-2px}
+    .tab-i.active{color:var(--primary);border-bottom:2px solid var(--primary);background:var(--primary-light)}
+    .tab-i:hover:not(.active){color:var(--primary);background:#f4f6ff}
+    .mt2{margin-top:8px} .mt3{margin-top:14px} .mb2{margin-bottom:8px}
+    .fw7{font-weight:700} .tsm{font-size:.82rem} .tmuted{color:var(--text-muted)}
+
+    @media(max-width:900px){
+      #sidebar{width:64px}
+      .sb-logo .t1,.sb-logo .t2,.sb-logo .t3,.nav-item span:not(.ni),.nav-lbl,.sb-foot,.sb-switch span:not(.sw-dot){display:none}
+      .nav-item{justify-content:center}
+      #main{margin-left:64px}
+      .stat-grid{grid-template-columns:repeat(2,1fr)}
+      .quick-grid{grid-template-columns:repeat(2,1fr)}
+      .page{padding:16px}
+      .topbar{padding:12px 16px}
+    }
+    @media(max-width:600px){
+      .f-grid{grid-template-columns:1fr}
+      .f-grp.s2{grid-column:span 1}
+      .g2{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <div class="sb-logo">
+    <div class="ico">💡</div>
+    <div>
+      <div class="t1">青年谏言平台</div>
+      <div class="t2">Youth Voice Platform</div>
+      <span class="t3">桌面版</span>
+    </div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-lbl">主菜单</div>
+    <div class="nav-item active" onclick="go('dashboard')"><span class="ni">🏠</span><span>首页看板</span></div>
+    <div class="nav-item" onclick="go('submit')"><span class="ni">✍️</span><span>提交谏言</span></div>
+    <div class="nav-item" onclick="go('review')"><span class="ni">🔍</span><span>管理员审核</span></div>
+    <div class="nav-item" onclick="go('permission')"><span class="ni">🛡️</span><span>地市权限分配</span></div>
+    <div class="nav-item" onclick="go('publish')"><span class="ni">📋</span><span>月度发布</span></div>
+    <hr class="divider" style="border-color:rgba(255,255,255,.1);margin:14px 8px">
+    <div class="nav-item" onclick="go('admin')"><span class="ni">⚙️</span><span>后台管理</span></div>
+  </div>
+  <div class="sb-switch" onclick="window.open('mobile.html','_blank')">
+    <span class="sw-dot"></span>
+    <span>切换手机版 →</span>
+  </div>
+  <div class="sb-foot">© 2026 青年谏言平台</div>
+</nav>
+
+<div id="main">
+  <div class="topbar">
+    <div class="topbar-title" id="tb-title">首页看板</div>
+    <div class="topbar-right">
+      <span id="tb-tag" class="t-tag">桌面版</span>
+    </div>
+  </div>
+  <div class="page" id="page"></div>
+</div>
+
+<div id="tc"></div>
+
+<script src="data.js"></script>
+<script>
+/* -------- UI helpers -------- */
+function toast(msg,type='ok'){
+  const c=document.getElementById('tc');
+  const el=document.createElement('div');
+  el.className=`toast ts-${type}`;
+  el.innerHTML=(type==='ok'?'✅':type==='err'?'❌':'ℹ️')+' '+msg;
+  c.appendChild(el);
+  setTimeout(()=>el.remove(),3000);
+}
+function modal(html){
+  const o=document.createElement('div');
+  o.className='mo'; o.innerHTML=html;
+  o.addEventListener('click',e=>{if(e.target===o)o.remove()});
+  document.body.appendChild(o); return o;
+}
+function closeModal(){document.querySelector('.mo')?.remove()}
+function statusBadge(s){
+  if(s==='pending')  return '<span class="badge b-pending">待审核</span>';
+  if(s==='approved') return '<span class="badge b-approved">审核通过</span>';
+  if(s==='rejected') return '<span class="badge b-rejected">已驳回</span>';
+  return s;
+}
+const PAGE_TITLES={dashboard:'首页看板',submit:'提交谏言',review:'管理员审核',permission:'地市权限分配',publish:'月度发布',admin:'后台管理'};
+
+/* -------- Router -------- */
+let curPage='dashboard', curReviewerId=null;
+function go(p){
+  curPage=p;
+  document.querySelectorAll('.nav-item').forEach((el,i)=>{
+    el.classList.toggle('active',['dashboard','submit','review','permission','publish','','admin'][i]===p);
+  });
+  document.getElementById('tb-title').textContent=PAGE_TITLES[p]||'';
+  const el=document.getElementById('page');
+  if(p==='dashboard')  el.innerHTML=renderDashboard();
+  else if(p==='submit')el.innerHTML=renderSubmit();
+  else if(p==='review')el.innerHTML=renderReview();
+  else if(p==='permission')el.innerHTML=renderPermission();
+  else if(p==='publish')el.innerHTML=renderPublish();
+  else if(p==='admin')el.innerHTML=renderAdmin();
+  window.scrollTo(0,0);
+}
+
+/* ====== DASHBOARD ====== */
+function renderDashboard(){
+  const {total,pending,approved,rejected}=DB.getStats();
+  const recent=[...DB.getSubmissions()].sort((a,b)=>b.createTime.localeCompare(a.createTime)).slice(0,8);
+  return `
+  <div class="stat-grid">
+    <div class="stat-card sc1"><div class="s-lbl">谏言总数</div><div class="s-val">${total}</div><div class="s-sub">截至今日</div><span class="s-ico">💬</span></div>
+    <div class="stat-card sc2"><div class="s-lbl">待审核</div><div class="s-val">${pending}</div><div class="s-sub">等待处理</div><span class="s-ico">⏳</span></div>
+    <div class="stat-card sc3"><div class="s-lbl">审核通过</div><div class="s-val">${approved}</div><div class="s-sub">已采纳</div><span class="s-ico">✅</span></div>
+    <div class="stat-card sc4"><div class="s-lbl">已驳回</div><div class="s-val">${rejected}</div><div class="s-sub">未采纳</div><span class="s-ico">❌</span></div>
+  </div>
+  <div class="quick-grid">
+    <div class="qc" onclick="go('submit')"><div class="qi qi1">✍️</div><div class="ql">提交谏言</div><div class="qd">发起一条建议</div></div>
+    <div class="qc" onclick="go('review')"><div class="qi qi2">🔍</div><div class="ql">审核谏言</div><div class="qd">处理待审核项</div></div>
+    <div class="qc" onclick="go('permission')"><div class="qi qi3">🛡️</div><div class="ql">权限分配</div><div class="qd">管理审核员地市</div></div>
+    <div class="qc" onclick="go('publish')"><div class="qi qi4">📋</div><div class="ql">月度发布</div><div class="qd">查看成果海报</div></div>
+  </div>
+  <div class="card">
+    <div class="sec-hd">
+      <div class="card-title" style="margin:0"><div class="ct-ico">📝</div>最近提交记录</div>
+      <button class="btn btn-outline btn-sm" onclick="go('submit')">+ 提交谏言</button>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>编号</th><th>地市</th><th>类型</th><th>标题</th><th>状态</th><th>提交时间</th></tr></thead>
+      <tbody>${recent.length?recent.map(s=>`
+        <tr style="cursor:pointer" onclick="showDetail('${s.id}')">
+          <td class="fw7 tsm" style="color:var(--primary)">${s.id}</td>
+          <td><span class="city-tag">${s.city}</span></td>
+          <td class="tsm tmuted">${s.type}</td>
+          <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.title}</td>
+          <td>${statusBadge(s.status)}</td>
+          <td class="tsm tmuted">${s.createTime}</td>
+        </tr>`).join(''):'<tr><td colspan="6"><div class="empty"><div class="ei">📭</div><div class="et">暂无数据</div></div></td></tr>'}</tbody>
+    </table></div>
+  </div>`;
+}
+function showDetail(id){
+  const s=DB.getSubmissions().find(x=>x.id===id); if(!s)return;
+  modal(`<div class="mo-box">
+    <div class="mo-hd"><div class="mo-title">谏言详情 · ${s.id}</div><button class="mo-x" onclick="closeModal()">×</button></div>
+    <div>${statusBadge(s.status)}</div>
+    <div class="g2 mt2">
+      <div><div class="dl">地市</div><span class="city-tag">${s.city}</span></div>
+      <div><div class="dl">类型</div><div class="dv">${s.type}</div></div>
+    </div>
+    <div class="mt2"><div class="dl">标题</div><div class="dv fw7">${s.title}</div></div>
+    <div class="mt2"><div class="dl">内容</div><div class="dv" style="line-height:1.7;color:var(--text-muted)">${s.content}</div></div>
+    ${s.note?`<div class="mt2"><div class="dl">审核备注</div><div style="background:var(--primary-light);padding:10px;border-radius:8px;font-size:.88rem">${s.note}</div></div>`:''}
+    <div class="g2 mt2">
+      <div><div class="dl">提交时间</div><div class="dv tsm">${s.createTime}</div></div>
+      ${s.reviewTime?`<div><div class="dl">审核时间</div><div class="dv tsm">${s.reviewTime}</div></div>`:''}
+    </div>
+    <div class="mo-ft"><button class="btn btn-outline" onclick="closeModal()">关闭</button></div>
+  </div>`);
+}
+
+/* ====== SUBMIT ====== */
+function renderSubmit(){
+  return `<div style="max-width:680px;margin:0 auto">
+    <div class="card">
+      <div class="card-title"><div class="ct-ico">✍️</div>提交青年谏言</div>
+      <p class="tmuted tsm" style="margin-bottom:20px">欢迎提出您的建议与意见，提交无需登录，所有建议将进入审核流程。</p>
+      <form onsubmit="handleSubmit(event)">
+        <div class="f-grid">
+          <div class="f-grp">
+            <label>地市 <span class="req">*</span></label>
+            <select id="fc" required><option value="">请选择所在地市</option>${CITIES.map(c=>`<option>${c}</option>`).join('')}</select>
+          </div>
+          <div class="f-grp">
+            <label>谏言类型 <span class="req">*</span></label>
+            <select id="ft" required><option value="">请选择谏言类型</option>${TYPES.map(t=>`<option>${t}</option>`).join('')}</select>
+          </div>
+          <div class="f-grp s2"><label>标题 <span class="req">*</span></label><input id="ftt" maxlength="80" placeholder="请用简洁的语言概括您的建议（最多80字）" required /></div>
+          <div class="f-grp s2"><label>内容 <span class="req">*</span></label><textarea id="fcn" rows="6" placeholder="请详细描述您的建议内容……" required style="resize:vertical"></textarea></div>
+        </div>
+        <div class="mt3" style="display:flex;justify-content:space-between;align-items:center">
+          <div class="tmuted tsm">⚠️ 提交后不可修改</div>
+          <button type="submit" class="btn btn-primary">🚀 提交谏言</button>
+        </div>
+      </form>
+    </div>
+    <div class="card mt3">
+      <div class="card-title"><div class="ct-ico">📖</div>谏言须知</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">
+        ${[['🔒','匿名提交','无需登录，不采集个人信息'],['⚡','快速审核','5个工作日内处理'],['📊','结果公示','审核结果月度展示'],['💬','建议采纳','优质建议纳入改进计划']].map(([ic,t,d])=>`
+          <div style="padding:14px;background:var(--bg);border-radius:10px"><div style="font-size:22px;margin-bottom:6px">${ic}</div><div class="fw7 tsm">${t}</div><div class="tmuted tsm">${d}</div></div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+function handleSubmit(e){
+  e.preventDefault();
+  const city=document.getElementById('fc').value;
+  const type=document.getElementById('ft').value;
+  const title=document.getElementById('ftt').value.trim();
+  const content=document.getElementById('fcn').value.trim();
+  if(!city||!type||!title||!content){toast('请填写所有必填字段','err');return;}
+  const item=DB.addSubmission({city,type,title,content});
+  toast(`提交成功！编号：${item.id}`,'ok');
+  e.target.reset();
+  setTimeout(()=>go('dashboard'),1400);
+}
+
+/* ====== REVIEW ====== */
+function renderReview(){
+  const reviewers=DB.getReviewers();
+  if(!curReviewerId){
+    return `<div style="max-width:760px;margin:0 auto"><div class="card">
+      <div class="card-title"><div class="ct-ico">🔍</div>选择审核员身份</div>
+      <p class="tmuted tsm" style="margin-bottom:20px">请选择您的审核员身份，系统将按地市权限过滤数据。</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px">
+        ${reviewers.map(r=>`<div class="id-card" onclick="selReviewer('${r.id}')">
+          <div style="font-size:32px">${r.id==='SUPER'?'👑':'👤'}</div>
+          <div class="fw7">${r.name}</div>
+          <div class="tsm tmuted">${r.cities.includes('ALL')?'全部地市':r.cities.slice(0,3).join('、')+(r.cities.length>3?'…':'')}</div>
+        </div>`).join('')}
+      </div>
+    </div></div>`;
+  }
+  const reviewer=reviewers.find(r=>r.id===curReviewerId);
+  const myCities=reviewer.cities.includes('ALL')?CITIES:reviewer.cities;
+  const subs=DB.getSubmissions().filter(s=>myCities.includes(s.city)).sort((a,b)=>b.createTime.localeCompare(a.createTime));
+  const pending=subs.filter(s=>s.status==='pending').length;
+  return `
+  <div class="sec-hd">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="id-card" style="padding:8px 14px;flex-direction:row;gap:8px;border-radius:8px;cursor:default;border-color:var(--primary);background:var(--primary-light)">
+        <span>${reviewer.id==='SUPER'?'👑':'👤'}</span><span class="fw7">${reviewer.name}</span>
+      </div>
+      ${pending?`<span class="badge b-pending">待处理 ${pending} 条</span>`:''}
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="curReviewerId=null;go('review')">切换身份</button>
+  </div>
+  <div class="card">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>编号</th><th>地市</th><th>类型</th><th>标题</th><th>状态</th><th>提交时间</th><th>操作</th></tr></thead>
+      <tbody>${subs.length?subs.map(s=>`<tr>
+        <td class="fw7 tsm" style="color:var(--primary)">${s.id}</td>
+        <td><span class="city-tag">${s.city}</span></td>
+        <td class="tsm tmuted">${s.type}</td>
+        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.title}</td>
+        <td>${statusBadge(s.status)}</td>
+        <td class="tsm tmuted">${s.createTime}</td>
+        <td style="white-space:nowrap">
+          <button class="btn btn-ghost btn-sm" onclick="showReviewDetail('${s.id}')">查看</button>
+          ${s.status==='pending'?`<button class="btn btn-success btn-sm" onclick="quickReview('${s.id}','approved')">通过</button><button class="btn btn-danger btn-sm" style="margin-left:4px" onclick="quickReview('${s.id}','rejected')">驳回</button>`:''}
+        </td>
+      </tr>`).join(''):'<tr><td colspan="7"><div class="empty"><div class="ei">📭</div><div class="et">暂无数据</div></div></td></tr>'}</tbody>
+    </table></div>
+  </div>`;
+}
+function selReviewer(id){
+  curReviewerId=id;
+  document.getElementById('tb-tag').textContent=DB.getReviewers().find(r=>r.id===id)?.name||'';
+  go('review');
+}
+function quickReview(id,action){
+  const r=DB.getReviewers().find(x=>x.id===curReviewerId);
+  DB.reviewSubmission(id,action,'',r?.name||'');
+  toast(action==='approved'?'✅ 已审核通过':'❌ 已驳回','ok');
+  go('review');
+}
+function showReviewDetail(id){
+  const s=DB.getSubmissions().find(x=>x.id===id); if(!s)return;
+  const isPending=s.status==='pending';
+  modal(`<div class="mo-box">
+    <div class="mo-hd"><div class="mo-title">审核详情 · ${s.id}</div><button class="mo-x" onclick="closeModal()">×</button></div>
+    <div class="g2">
+      <div><div class="dl">地市</div><span class="city-tag">${s.city}</span></div>
+      <div><div class="dl">类型</div><div class="dv">${s.type}</div></div>
+    </div>
+    <div class="mt2"><div class="dl">标题</div><div class="dv fw7">${s.title}</div></div>
+    <div class="mt2"><div class="dl">内容</div><div class="dv" style="line-height:1.7;color:var(--text-muted)">${s.content}</div></div>
+    ${isPending?`
+      <div class="mt2"><div class="dl">审核备注（选填）</div><textarea id="rn" rows="3" placeholder="填写意见或驳回原因……" style="resize:vertical"></textarea></div>
+      <div class="mo-ft">
+        <button class="btn btn-outline" onclick="closeModal()">取消</button>
+        <button class="btn btn-danger" onclick="doReview('${s.id}','rejected')">❌ 驳回</button>
+        <button class="btn btn-success" onclick="doReview('${s.id}','approved')">✅ 审核通过</button>
+      </div>`:`
+      <div class="mt2">${statusBadge(s.status)}</div>
+      ${s.note?`<div class="mt2"><div class="dl">审核备注</div><div style="background:var(--primary-light);padding:10px;border-radius:8px;font-size:.88rem">${s.note}</div></div>`:''}
+      <div class="mo-ft"><button class="btn btn-outline" onclick="closeModal()">关闭</button></div>`}
+  </div>`);
+}
+function doReview(id,action){
+  const note=document.getElementById('rn')?.value||'';
+  const r=DB.getReviewers().find(x=>x.id===curReviewerId);
+  DB.reviewSubmission(id,action,note,r?.name||'');
+  closeModal();
+  toast(action==='approved'?'✅ 已审核通过':'❌ 已驳回','ok');
+  go('review');
+}
+
+/* ====== PERMISSION ====== */
+function renderPermission(){
+  const reviewers=DB.getReviewers().filter(r=>r.id!=='SUPER');
+  return `
+  <div class="sec-hd"><div class="sec-t">地市权限分配</div><button class="btn btn-primary" onclick="showAddR()">+ 新增审核员</button></div>
+  <div class="card">
+    <table><thead><tr><th>审核员</th><th>可审核地市</th><th>创建时间</th><th>操作</th></tr></thead>
+      <tbody>${reviewers.length?reviewers.map(r=>`<tr>
+        <td class="fw7">👤 ${r.name}</td>
+        <td style="max-width:360px">${r.cities.map(c=>`<span class="city-tag">${c}</span>`).join('')}</td>
+        <td class="tsm tmuted">${r.createTime}</td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="showEditR('${r.id}')">编辑权限</button>
+          <button class="btn btn-ghost btn-sm" style="color:var(--danger)" onclick="delR('${r.id}')">删除</button>
+        </td>
+      </tr>`).join(''):'<tr><td colspan="4"><div class="empty"><div class="ei">👤</div><div class="et">暂无审核员</div></div></td></tr>'}</tbody>
+    </table>
+  </div>
+  <div class="card mt3">
+    <div class="card-title"><div class="ct-ico">👑</div>超级管理员（全部权限）</div>
+    <div>${CITIES.map(c=>`<span class="city-tag all">${c}</span>`).join('')}</div>
+  </div>`;
+}
+function showAddR(){
+  modal(`<div class="mo-box">
+    <div class="mo-hd"><div class="mo-title">新增审核员</div><button class="mo-x" onclick="closeModal()">×</button></div>
+    <div class="f-grp mb2"><label>姓名 <span class="req">*</span></label><input id="rname" placeholder="审核员姓名" /></div>
+    <div class="f-grp"><label>可审核地市</label>
+      <div class="city-cbs" id="rcities">${CITIES.map(c=>`<label class="city-cb"><input type="checkbox" value="${c}" />${c}</label>`).join('')}</div>
+    </div>
+    <div class="mo-ft"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveAddR()">保存</button></div>
+  </div>`);
+}
+function saveAddR(){
+  const name=document.getElementById('rname').value.trim();
+  if(!name){toast('请填写姓名','err');return;}
+  const cities=[...document.querySelectorAll('#rcities input:checked')].map(el=>el.value);
+  DB.addReviewer(name,cities); closeModal(); toast('审核员已添加','ok'); go('permission');
+}
+function showEditR(id){
+  const r=DB.getReviewers().find(x=>x.id===id);
+  modal(`<div class="mo-box">
+    <div class="mo-hd"><div class="mo-title">编辑权限 · ${r.name}</div><button class="mo-x" onclick="closeModal()">×</button></div>
+    <div class="city-cbs" id="ecities">${CITIES.map(c=>`<label class="city-cb"><input type="checkbox" value="${c}" ${r.cities.includes(c)?'checked':''}/>${c}</label>`).join('')}</div>
+    <div class="mo-ft"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveEditR('${id}')">保存</button></div>
+  </div>`);
+}
+function saveEditR(id){
+  const cities=[...document.querySelectorAll('#ecities input:checked')].map(el=>el.value);
+  DB.updateReviewerCities(id,cities); closeModal(); toast('权限已更新','ok'); go('permission');
+}
+function delR(id){
+  if(!confirm('确定删除？'))return;
+  DB.deleteReviewer(id); toast('已删除','info'); go('permission');
+}
+
+/* ====== PUBLISH ====== */
+function renderPublish(){
+  const list=DB.getPublishes().filter(p=>p.published).sort((a,b)=>b.month.localeCompare(a.month));
+  return `
+  <div class="sec-hd"><div class="sec-t">月度发布</div><button class="btn btn-outline btn-sm" onclick="go('admin')">后台管理 →</button></div>
+  ${list.length?`<div class="poster-grid">${list.map(p=>`
+    <div class="poster-card" onclick="showPoster('${p.id}')">
+      ${p.posterUrl?`<img class="p-img" src="${p.posterUrl}" alt="poster">`:`<div class="p-img">📊</div>`}
+      <div class="p-body">
+        <div class="p-mo">${p.month}</div>
+        <div class="p-ttl">${p.title}</div>
+        <div class="p-stat">本月解决 <strong>${p.solved}</strong> 条 · ${p.publisher}</div>
+      </div>
+    </div>`).join('')}</div>`:'<div class="card"><div class="empty"><div class="ei">📋</div><div class="et">暂无月度发布</div></div></div>'}`;
+}
+function showPoster(id){
+  const p=DB.getPublishes().find(x=>x.id===id); if(!p)return;
+  modal(`<div class="mo-box">
+    <div class="mo-hd"><div class="mo-title">📊 ${p.title}</div><button class="mo-x" onclick="closeModal()">×</button></div>
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="background:linear-gradient(135deg,#5b6af0,#8b5cf6);color:#fff;border-radius:12px;padding:24px">
+        <div style="font-size:2.5rem;font-weight:800">${p.solved}</div>
+        <div style="opacity:.8">本月谏言解决数</div>
+        <div style="font-size:.85rem;opacity:.6;margin-top:4px">${p.month}</div>
+      </div>
+    </div>
+    ${p.posterUrl?`<div style="margin-bottom:12px"><img src="${p.posterUrl}" style="width:100%;border-radius:10px;max-height:240px;object-fit:contain;background:#f0f0f0" alt="海报"></div>`:''}
+    <div><div class="dl">总结说明</div><div class="dv" style="line-height:1.7">${p.summary||'—'}</div></div>
+    <div class="g2 mt2">
+      <div><div class="dl">发布人</div><div class="dv">${p.publisher}</div></div>
+      <div><div class="dl">发布时间</div><div class="dv tsm">${p.publishTime}</div></div>
+    </div>
+    <div class="mo-ft"><button class="btn btn-outline" onclick="closeModal()">关闭</button></div>
+  </div>`);
+}
+
+/* ====== ADMIN ====== */
+function renderAdmin(){
+  const list=DB.getPublishes().sort((a,b)=>b.month.localeCompare(a.month));
+  return `
+  <div class="sec-hd"><div class="sec-t">月度发布管理（共 ${list.length} 条）</div><button class="btn btn-primary" onclick="showAddP()">+ 新建发布</button></div>
+  <div class="card"><div class="tbl-wrap"><table>
+    <thead><tr><th>标题</th><th>月份</th><th>解决数</th><th>发布人</th><th>状态</th><th>发布时间</th><th>操作</th></tr></thead>
+    <tbody>${list.length?list.map(p=>`<tr>
+      <td class="fw7" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.title}</td>
+      <td><span class="city-tag">${p.month}</span></td>
+      <td class="fw7" style="color:var(--primary)">${p.solved}</td>
+      <td>${p.publisher}</td>
+      <td>${p.published?'<span class="badge b-approved">已发布</span>':'<span class="badge b-pending">草稿</span>'}</td>
+      <td class="tsm tmuted">${p.publishTime}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-ghost btn-sm" onclick="showPoster('${p.id}')">查看</button>
+        <button class="btn btn-outline btn-sm" onclick="toggleP('${p.id}')">${p.published?'撤回':'发布'}</button>
+        <button class="btn btn-ghost btn-sm" style="color:var(--danger)" onclick="delP('${p.id}')">删除</button>
+      </td>
+    </tr>`).join(''):'<tr><td colspan="7"><div class="empty"><div class="ei">📋</div><div class="et">暂无记录</div></div></td></tr>'}</tbody>
+  </table></div></div>`;
+}
+let _posterUrl='';
+function showAddP(){
+  _posterUrl='';
+  modal(`<div class="mo-box mo-lg">
+    <div class="mo-hd"><div class="mo-title">新建月度发布</div><button class="mo-x" onclick="closeModal()">×</button></div>
+    <div class="f-grid">
+      <div class="f-grp s2"><label>标题 <span class="req">*</span></label><input id="pt" placeholder="如：2026年3月青年谏言月度解决成果" /></div>
+      <div class="f-grp"><label>月份 <span class="req">*</span></label><input id="pm" type="month" value="${new Date().toISOString().substring(0,7)}" /></div>
+      <div class="f-grp"><label>本月解决数量 <span class="req">*</span></label><input id="ps" type="number" min="0" placeholder="0" /></div>
+      <div class="f-grp"><label>发布人 <span class="req">*</span></label><input id="ppub" value="超级管理员" /></div>
+      <div class="f-grp s2"><label>总结说明</label><textarea id="psum" rows="3" style="resize:vertical" placeholder="本月谏言工作总结……"></textarea></div>
+      <div class="f-grp s2">
+        <label>海报图片（可选）</label>
+        <div class="upload-area" onclick="document.getElementById('pf').click()">
+          <input type="file" id="pf" accept="image/*" style="display:none" onchange="prevP(this)" />
+          <div style="font-size:36px;margin-bottom:8px">🖼️</div>
+          <div class="tmuted tsm">点击上传海报 · PNG/JPG/WebP/SVG</div>
+        </div>
+        <div id="pp" class="upload-prev" style="display:none;margin-top:10px;border-radius:10px;overflow:hidden"></div>
+      </div>
+    </div>
+    <div class="mo-ft">
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-ghost" onclick="saveP(false)">保存草稿</button>
+      <button class="btn btn-primary" onclick="saveP(true)">发布</button>
+    </div>
+  </div>`);
+}
+function prevP(input){
+  const f=input.files[0]; if(!f)return;
+  const r=new FileReader(); r.onload=e=>{
+    _posterUrl=e.target.result;
+    const el=document.getElementById('pp'); el.style.display='block';
+    el.innerHTML=`<img src="${_posterUrl}" alt="预览">`;
+  }; r.readAsDataURL(f);
+}
+function saveP(pub){
+  const title=document.getElementById('pt')?.value.trim();
+  const month=document.getElementById('pm')?.value;
+  const solved=parseInt(document.getElementById('ps')?.value||'0');
+  const publisher=document.getElementById('ppub')?.value.trim();
+  const summary=document.getElementById('psum')?.value.trim();
+  if(!title||!month||!publisher){toast('请填写必填字段','err');return;}
+  DB.addPublish({title,month,solved,summary:summary||'',posterUrl:_posterUrl||'',publisher,published:pub});
+  _posterUrl=''; closeModal(); toast(pub?'发布成功':'已保存草稿','ok'); go('admin');
+}
+function toggleP(id){
+  const now=DB.togglePublish(id); toast(now?'已发布':'已撤回为草稿','info'); go('admin');
+}
+function delP(id){
+  if(!confirm('确定删除？'))return; DB.deletePublish(id); toast('已删除','info'); go('admin');
+}
+
+/* -------- Init -------- */
+initSeedData(); go('dashboard');
+</script>
+</body>
+</html>

@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>青年谏言平台 · 手机版</title>
+  <style>
+    :root {
+      --primary:      #5b6af0;
+      --primary-d:    #4454e0;
+      --primary-l:    #eef0fe;
+      --success:      #06d6a0;
+      --danger:       #ef476f;
+      --warning:      #f59e0b;
+      --bg:           #f4f6ff;
+      --card:         #fff;
+      --text:         #2d3a5c;
+      --muted:        #8590a8;
+      --border:       #e2e7ff;
+      --r:            14px;
+      --rs:           10px;
+      --shadow:       0 2px 16px rgba(91,106,240,.10);
+      --tab-h:        62px;
+      --nav-h:        52px;
+      --tr:           all .22s cubic-bezier(.4,0,.2,1);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-size:15px;font-family:'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent}
+    button{cursor:pointer;border:none;outline:none;font-family:inherit;-webkit-appearance:none}
+    input,select,textarea{font-family:inherit;font-size:.95rem;border:1.5px solid var(--border);border-radius:var(--rs);padding:10px 13px;background:#fff;color:var(--text);transition:var(--tr);width:100%;-webkit-appearance:none}
+    input:focus,select:focus,textarea:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px rgba(91,106,240,.12)}
+    label{font-size:.85rem;color:var(--muted);margin-bottom:5px;display:block}
+    a{color:inherit;text-decoration:none}
+    img{display:block;max-width:100%}
+
+    /* ===== LAYOUT ===== */
+    #app{display:flex;flex-direction:column;min-height:100vh;max-width:430px;margin:0 auto;position:relative;background:var(--bg)}
+
+    /* ===== TOP NAV ===== */
+    #topnav{
+      position:sticky;top:0;z-index:200;
+      background:linear-gradient(135deg,#4454e0 0%,#5b6af0 50%,#7c6ff0 100%);
+      height:var(--nav-h);
+      display:flex;align-items:center;padding:0 16px;gap:10px;
+      box-shadow:0 2px 12px rgba(91,106,240,.25);
+    }
+    #topnav .back-btn{color:#fff;font-size:22px;padding:4px 6px;background:rgba(255,255,255,.18);border-radius:8px;line-height:1}
+    #topnav .nav-title{color:#fff;font-weight:700;font-size:1rem;flex:1;text-align:center}
+    #topnav .nav-logo{width:32px;height:32px;background:rgba(255,255,255,.22);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px}
+    #topnav .nav-action{color:#fff;font-size:.8rem;background:rgba(255,255,255,.18);padding:5px 11px;border-radius:99px}
+
+    /* ===== BOTTOM TAB BAR ===== */
+    #tabbar{
+      position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+      width:100%;max-width:430px;
+      height:var(--tab-h);
+      background:#fff;
+      border-top:1px solid var(--border);
+      display:flex;
+      z-index:200;
+      box-shadow:0 -4px 20px rgba(91,106,240,.10);
+    }
+    .tab-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;transition:var(--tr);padding:6px 4px;-webkit-tap-highlight-color:transparent}
+    .tab-btn .tb-ic{font-size:22px;line-height:1;transition:var(--tr)}
+    .tab-btn .tb-lb{font-size:.68rem;color:var(--muted);font-weight:500;transition:var(--tr)}
+    .tab-btn.active .tb-ic{transform:scale(1.15)}
+    .tab-btn.active .tb-lb{color:var(--primary);font-weight:700}
+    .tab-btn .tab-badge{position:absolute;top:6px;width:8px;height:8px;background:var(--danger);border-radius:50%;border:2px solid #fff}
+
+    /* ===== PAGE CONTAINER ===== */
+    #pages{flex:1;overflow-y:auto;padding:14px 14px calc(var(--tab-h) + 14px);-webkit-overflow-scrolling:touch}
+
+    /* ===== CARDS ===== */
+    .card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;border:1px solid var(--border);margin-bottom:12px}
+    .card-sm{padding:12px}
+    .card-title{font-size:.95rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+    .ct-ic{width:26px;height:26px;background:var(--primary-l);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--primary)}
+
+    /* ===== STAT STRIP ===== */
+    .stat-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+    .stat-c{border-radius:var(--r);padding:14px 16px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+    .stat-c::after{content:'';position:absolute;right:-10px;top:-10px;width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.15)}
+    .sc1{background:linear-gradient(135deg,#5b6af0,#8b5cf6);color:#fff}
+    .sc2{background:linear-gradient(135deg,#f9a26c,#f06595);color:#fff}
+    .sc3{background:linear-gradient(135deg,#06d6a0,#118ab2);color:#fff}
+    .sc4{background:linear-gradient(135deg,#ef476f,#f9a26c);color:#fff}
+    .sc-lb{font-size:.75rem;opacity:.85}
+    .sc-v{font-size:1.7rem;font-weight:800;line-height:1.1}
+    .sc-ic{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:26px;opacity:.35}
+
+    /* ===== LIST ITEM ===== */
+    .list-item{padding:13px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:var(--tr);background:#fff;display:flex;align-items:flex-start;gap:10px}
+    .list-item:last-child{border-bottom:none}
+    .list-item:active{background:var(--primary-l)}
+    .li-left{flex:1;min-width:0}
+    .li-id{font-size:.72rem;color:var(--primary);font-weight:700;margin-bottom:2px}
+    .li-title{font-size:.9rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .li-meta{font-size:.73rem;color:var(--muted);margin-top:3px}
+    .li-right{flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+
+    /* ===== BADGE ===== */
+    .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:.73rem;font-weight:600}
+    .badge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+    .b-p{background:#fff8e1;color:var(--warning)}.b-p::before{background:var(--warning)}
+    .b-a{background:#e6faf5;color:var(--success)}.b-a::before{background:var(--success)}
+    .b-r{background:#ffeef2;color:var(--danger)}.b-r::before{background:var(--danger)}
+
+    /* ===== BUTTONS ===== */
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 20px;border-radius:var(--rs);font-size:.9rem;font-weight:600;transition:var(--tr);border:1.5px solid transparent;cursor:pointer;-webkit-appearance:none}
+    .btn-full{width:100%}
+    .btn-primary{background:linear-gradient(135deg,#5b6af0,#8b5cf6);color:#fff;box-shadow:0 3px 12px rgba(91,106,240,.3)}
+    .btn-primary:active{transform:scale(.97)}
+    .btn-success{background:var(--success);color:#fff}
+    .btn-danger{background:var(--danger);color:#fff}
+    .btn-outline{background:#fff;color:var(--primary);border-color:var(--primary)}
+    .btn-ghost{background:transparent;color:var(--muted)}
+    .btn-sm{padding:7px 14px;font-size:.8rem}
+
+    /* ===== FORM ===== */
+    .f-grp{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+    .req{color:var(--danger);margin-left:2px}
+
+    /* ===== QUICK ACTION ===== */
+    .qa-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+    .qa{border-radius:var(--r);padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:var(--tr);border:1.5px solid var(--border);background:#fff;text-align:center;-webkit-tap-highlight-color:transparent}
+    .qa:active{transform:scale(.96);background:var(--primary-l)}
+    .qa .qi{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+    .qa .ql{font-size:.82rem;font-weight:700}
+    .qi1{background:linear-gradient(135deg,#eef0fe,#d8dcff)}
+    .qi2{background:linear-gradient(135deg,#fff4e6,#ffe0b2)}
+    .qi3{background:linear-gradient(135deg,#e6faf5,#b2f2e0)}
+    .qi4{background:linear-gradient(135deg,#fce4ec,#f8bbd0)}
+
+    /* ===== SHEET (bottom drawer modal) ===== */
+    .sheet-overlay{position:fixed;inset:0;background:rgba(30,30,60,.45);z-index:500;display:flex;flex-direction:column;justify-content:flex-end;backdrop-filter:blur(2px);animation:fadeIn .2s ease}
+    .sheet{background:#fff;border-radius:20px 20px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom,0px) + 20px);max-height:88vh;overflow-y:auto;animation:sheetUp .25s ease}
+    .sheet-handle{width:36px;height:4px;background:var(--border);border-radius:99px;margin:0 auto 16px}
+    .sheet-title{font-size:1rem;font-weight:700;text-align:center;margin-bottom:16px}
+    .sheet-close{position:absolute;top:16px;right:16px;font-size:22px;color:var(--muted);background:none;border:none;padding:0}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes sheetUp{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+    @keyframes slideIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+
+    /* ===== TOAST ===== */
+    #tc{position:fixed;top:calc(var(--nav-h) + 10px);left:50%;transform:translateX(-50%);z-index:999;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;width:90%}
+    .toast{padding:11px 18px;border-radius:var(--rs);font-size:.85rem;font-weight:600;color:#fff;box-shadow:0 4px 20px rgba(0,0,0,.12);animation:slideIn .3s ease;display:flex;align-items:center;gap:7px;width:100%;justify-content:center}
+    .ts-ok{background:linear-gradient(135deg,#06d6a0,#118ab2)}
+    .ts-err{background:linear-gradient(135deg,#ef476f,#f9a26c)}
+    .ts-info{background:linear-gradient(135deg,#5b6af0,#8b5cf6)}
+
+    /* ===== POSTER ===== */
+    .poster-list{display:flex;flex-direction:column;gap:12px}
+    .poster-card{border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--border);cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .p-img{width:100%;height:140px;background:linear-gradient(135deg,var(--primary-l),#d8dcff);display:flex;align-items:center;justify-content:center;font-size:40px;object-fit:cover}
+    .p-body{padding:12px 14px}
+    .p-mo{font-size:.72rem;color:var(--primary);font-weight:700}
+    .p-ttl{font-size:.9rem;font-weight:700;margin:3px 0}
+    .p-stat{font-size:.75rem;color:var(--muted)}
+
+    /* ===== MISC ===== */
+    .city-tag{display:inline-block;background:var(--primary-l);color:var(--primary);border-radius:99px;padding:2px 8px;font-size:.72rem;font-weight:600;margin:2px}
+    .city-tag.all{background:linear-gradient(135deg,#5b6af0,#8b5cf6);color:#fff}
+    .sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+    .sec-t{font-size:.95rem;font-weight:700}
+    .empty{text-align:center;padding:36px 20px}
+    .empty .ei{font-size:42px;margin-bottom:10px;opacity:.5}
+    .empty .et{color:var(--muted);font-size:.85rem}
+    .dl{font-size:.75rem;color:var(--muted);margin-bottom:2px}
+    .dv{font-size:.9rem}
+    .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .sep{height:1px;background:var(--border);margin:12px 0}
+    .fw7{font-weight:700} .tsm{font-size:.8rem} .tmuted{color:var(--muted)} .mt2{margin-top:8px} .mt3{margin-top:14px}
+    .upload-area{border:2px dashed var(--border);border-radius:var(--r);padding:24px;text-align:center;cursor:pointer;background:#fafbff;transition:var(--tr)}
+    .upload-area:active{background:var(--primary-l)}
+    .city-cbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:220px;overflow-y:auto}
+    .city-cb{display:flex;align-items:center;gap:5px;padding:6px 8px;border-radius:var(--rs);font-size:.8rem;cursor:pointer;border:1.5px solid var(--border);background:#fff;transition:var(--tr)}
+    .city-cb.checked{background:var(--primary-l);border-color:var(--primary);color:var(--primary);font-weight:600}
+    .id-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 12px;border:2px solid var(--border);border-radius:var(--r);cursor:pointer;transition:var(--tr);background:#fff;text-align:center}
+    .id-card:active,.id-card.sel{border-color:var(--primary);background:var(--primary-l)}
+    .reviewer-item{display:flex;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);gap:10px}
+    .reviewer-item:last-child{border-bottom:none}
+    .ri-left{flex:1;min-width:0}
+    .ri-name{font-weight:700;margin-bottom:4px}
+    .ri-cities{font-size:.73rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .action-bar{display:flex;gap:8px;margin-top:12px}
+    .action-bar .btn{flex:1}
+    .header-brand{display:flex;align-items:center;gap:1px}
+    .switch-bar{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);padding:5px 11px;border-radius:99px;cursor:pointer;color:#fff;font-size:.78rem}
+    .sw-dot{width:7px;height:7px;border-radius:50%;background:var(--success);flex-shrink:0}
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- TOP NAV -->
+  <div id="topnav">
+    <div class="header-brand">
+      <div style="width:32px;height:32px;background:rgba(255,255,255,.22);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px">💡</div>
+    </div>
+    <div class="nav-title" id="nav-title">首页</div>
+    <div class="switch-bar" onclick="window.open('index.html','_blank')">
+      <span class="sw-dot"></span>
+      <span>桌面版</span>
+    </div>
+  </div>
+
+  <!-- PAGES -->
+  <div id="pages"></div>
+
+  <!-- BOTTOM TAB -->
+  <div id="tabbar">
+    <div class="tab-btn active" onclick="goTab('home')" id="tab-home">
+      <span class="tb-ic">🏠</span><span class="tb-lb">首页</span>
+    </div>
+    <div class="tab-btn" onclick="goTab('submit')" id="tab-submit">
+      <span class="tb-ic">✍️</span><span class="tb-lb">提交</span>
+    </div>
+    <div class="tab-btn" onclick="goTab('review')" id="tab-review">
+      <span class="tb-ic">🔍</span><span class="tb-lb">审核</span>
+    </div>
+    <div class="tab-btn" onclick="goTab('permission')" id="tab-permission">
+      <span class="tb-ic">🛡️</span><span class="tb-lb">权限</span>
+    </div>
+    <div class="tab-btn" onclick="goTab('publish')" id="tab-publish">
+      <span class="tb-ic">📋</span><span class="tb-lb">发布</span>
+    </div>
+  </div>
+</div>
+
+<div id="tc"></div>
+
+<script src="data.js"></script>
+<script>
+/* ===== UI helpers ===== */
+function toast(msg,type='ok'){
+  const c=document.getElementById('tc');
+  const el=document.createElement('div');
+  el.className=`toast ts-${type}`;
+  el.innerHTML=(type==='ok'?'✅':type==='err'?'❌':'ℹ️')+' '+msg;
+  c.appendChild(el);
+  setTimeout(()=>el.remove(),2800);
+}
+function sheet(title, bodyHtml, closeId='__shclose'){
+  const o=document.createElement('div');
+  o.className='sheet-overlay';
+  o.innerHTML=`<div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" id="${closeId}">×</button>
+    <div class="sheet-title">${title}</div>
+    ${bodyHtml}
+  </div>`;
+  o.addEventListener('click',e=>{if(e.target===o)o.remove()});
+  document.getElementById(closeId) && setTimeout(()=>{
+    const btn=o.querySelector('.sheet-close');
+    if(btn) btn.onclick=()=>o.remove();
+  },0);
+  document.body.appendChild(o);
+  return o;
+}
+function closeSheet(){document.querySelector('.sheet-overlay')?.remove()}
+
+function statusBadge(s){
+  if(s==='pending')  return '<span class="badge b-p">待审核</span>';
+  if(s==='approved') return '<span class="badge b-a">通过</span>';
+  if(s==='rejected') return '<span class="badge b-r">驳回</span>';
+  return s;
+}
+
+/* ===== Router ===== */
+let curTab='home', curReviewerId=null;
+const TAB_TITLES={home:'首页',submit:'提交谏言',review:'审核管理',permission:'权限分配',publish:'月度发布'};
+
+function goTab(t){
+  curTab=t;
+  document.querySelectorAll('.tab-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+t)?.classList.add('active');
+  document.getElementById('nav-title').textContent=TAB_TITLES[t]||'';
+  const el=document.getElementById('pages');
+  if(t==='home')       el.innerHTML=renderHome();
+  else if(t==='submit')el.innerHTML=renderSubmit();
+  else if(t==='review')el.innerHTML=renderReview();
+  else if(t==='permission')el.innerHTML=renderPermission();
+  else if(t==='publish')el.innerHTML=renderPublish();
+  el.scrollTop=0;
+}
+
+/* ===== HOME ===== */
+function renderHome(){
+  const {total,pending,approved,rejected}=DB.getStats();
+  const recent=[...DB.getSubmissions()].sort((a,b)=>b.createTime.localeCompare(a.createTime)).slice(0,6);
+  return `
+  <div class="stat-strip">
+    <div class="stat-c sc1"><div class="sc-lb">谏言总数</div><div class="sc-v">${total}</div><span class="sc-ic">💬</span></div>
+    <div class="stat-c sc2"><div class="sc-lb">待审核</div><div class="sc-v">${pending}</div><span class="sc-ic">⏳</span></div>
+    <div class="stat-c sc3"><div class="sc-lb">已通过</div><div class="sc-v">${approved}</div><span class="sc-ic">✅</span></div>
+    <div class="stat-c sc4"><div class="sc-lb">已驳回</div><div class="sc-v">${rejected}</div><span class="sc-ic">❌</span></div>
+  </div>
+
+  <div class="qa-grid">
+    <div class="qa" onclick="goTab('submit')"><div class="qi qi1">✍️</div><div class="ql">提交谏言</div></div>
+    <div class="qa" onclick="goTab('review')"><div class="qi qi2">🔍</div><div class="ql">审核管理</div></div>
+    <div class="qa" onclick="goTab('permission')"><div class="qi qi3">🛡️</div><div class="ql">权限分配</div></div>
+    <div class="qa" onclick="goTab('publish')"><div class="qi qi4">📋</div><div class="ql">月度发布</div></div>
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden">
+    <div style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)">
+      <div class="card-title" style="margin:0"><div class="ct-ic">📝</div>最近提交</div>
+      <button class="btn btn-ghost btn-sm" onclick="goTab('submit')">去提交</button>
+    </div>
+    ${recent.length ? recent.map(s=>`
+      <div class="list-item" onclick="showSubDetail('${s.id}')">
+        <div class="li-left">
+          <div class="li-id">${s.id}</div>
+          <div class="li-title">${s.title}</div>
+          <div class="li-meta"><span class="city-tag" style="font-size:.68rem;padding:1px 6px">${s.city}</span> ${s.type} · ${s.createTime.substring(5,16)}</div>
+        </div>
+        <div class="li-right">${statusBadge(s.status)}</div>
+      </div>`).join('') : '<div class="empty"><div class="ei">📭</div><div class="et">暂无数据</div></div>'}
+  </div>`;
+}
+function showSubDetail(id){
+  const s=DB.getSubmissions().find(x=>x.id===id); if(!s)return;
+  sheet(`谏言 · ${s.id}`,`
+    <div style="margin-bottom:10px">${statusBadge(s.status)}</div>
+    <div class="g2">
+      <div><div class="dl">地市</div><span class="city-tag">${s.city}</span></div>
+      <div><div class="dl">类型</div><div class="dv tsm">${s.type}</div></div>
+    </div>
+    <div class="sep"></div>
+    <div><div class="dl">标题</div><div class="dv fw7">${s.title}</div></div>
+    <div class="mt2"><div class="dl">内容</div><div class="dv tsm tmuted" style="line-height:1.7">${s.content}</div></div>
+    ${s.note?`<div class="mt2"><div class="dl">审核备注</div><div style="background:var(--primary-l);padding:10px;border-radius:8px;font-size:.82rem">${s.note}</div></div>`:''}
+    <div class="g2 mt2">
+      <div><div class="dl">提交时间</div><div class="dv tsm">${s.createTime}</div></div>
+      ${s.reviewTime?`<div><div class="dl">审核时间</div><div class="dv tsm">${s.reviewTime}</div></div>`:''}
+    </div>
+    <div class="action-bar mt3"><button class="btn btn-outline btn-full" onclick="closeSheet()">关闭</button></div>
+  `);
+}
+
+/* ===== SUBMIT ===== */
+function renderSubmit(){
+  return `
+  <div class="card">
+    <div class="card-title"><div class="ct-ic">✍️</div>提交青年谏言</div>
+    <p class="tmuted tsm" style="margin-bottom:16px;line-height:1.6">欢迎提出您的建议，提交无需登录，所有建议将进入审核流程。</p>
+    <form id="mform" onsubmit="mSubmit(event)">
+      <div class="f-grp">
+        <label>地市 <span class="req">*</span></label>
+        <select id="mfc" required><option value="">请选择</option>${CITIES.map(c=>`<option>${c}</option>`).join('')}</select>
+      </div>
+      <div class="f-grp">
+        <label>谏言类型 <span class="req">*</span></label>
+        <select id="mft" required><option value="">请选择</option>${TYPES.map(t=>`<option>${t}</option>`).join('')}</select>
+      </div>
+      <div class="f-grp">
+        <label>标题 <span class="req">*</span></label>
+        <input id="mftt" maxlength="80" placeholder="简洁描述您的建议（最多80字）" required />
+      </div>
+      <div class="f-grp">
+        <label>内容 <span class="req">*</span></label>
+        <textarea id="mfcn" rows="5" placeholder="详细描述问题背景、具体建议和预期效果……" required style="resize:none"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" style="margin-top:4px">🚀 提交谏言</button>
+    </form>
+  </div>
+  <div class="card card-sm">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      ${[['🔒','匿名提交','不采集个人信息'],['⚡','快速审核','5工作日内处理'],['📊','结果公示','月度展示成果'],['💬','建议采纳','优质建议落地']].map(([ic,t,d])=>`
+        <div style="padding:10px;background:var(--bg);border-radius:10px">
+          <div style="font-size:20px;margin-bottom:4px">${ic}</div>
+          <div class="fw7 tsm">${t}</div>
+          <div class="tmuted" style="font-size:.72rem">${d}</div>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+function mSubmit(e){
+  e.preventDefault();
+  const city=document.getElementById('mfc').value;
+  const type=document.getElementById('mft').value;
+  const title=document.getElementById('mftt').value.trim();
+  const content=document.getElementById('mfcn').value.trim();
+  if(!city||!type||!title||!content){toast('请填写所有必填字段','err');return;}
+  const item=DB.addSubmission({city,type,title,content});
+  toast(`提交成功！编号：${item.id}`,'ok');
+  e.target.reset();
+  setTimeout(()=>goTab('home'),1400);
+}
+
+/* ===== REVIEW ===== */
+function renderReview(){
+  const reviewers=DB.getReviewers();
+  if(!curReviewerId){
+    return `<div class="card">
+      <div class="card-title"><div class="ct-ic">🔍</div>选择审核员身份</div>
+      <p class="tmuted tsm" style="margin-bottom:14px">请选择您的审核员身份，系统将按地市权限显示数据。</p>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        ${reviewers.map(r=>`<div class="id-card" style="flex-direction:row;gap:12px;text-align:left;padding:14px" onclick="mSelReviewer('${r.id}')">
+          <span style="font-size:28px">${r.id==='SUPER'?'👑':'👤'}</span>
+          <div>
+            <div class="fw7">${r.name}</div>
+            <div class="tsm tmuted">${r.cities.includes('ALL')?'全部地市':r.cities.slice(0,4).join('、')+(r.cities.length>4?'…':'')}</div>
+          </div>
+          <span style="margin-left:auto;color:var(--primary);font-size:18px">›</span>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }
+  const reviewer=reviewers.find(r=>r.id===curReviewerId);
+  const myCities=reviewer.cities.includes('ALL')?CITIES:reviewer.cities;
+  const subs=DB.getSubmissions().filter(s=>myCities.includes(s.city)).sort((a,b)=>b.createTime.localeCompare(a.createTime));
+  const pending=subs.filter(s=>s.status==='pending').length;
+  return `
+  <div class="sec-hd">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="font-size:20px">${reviewer.id==='SUPER'?'👑':'👤'}</span>
+      <span class="fw7">${reviewer.name}</span>
+      ${pending?`<span class="badge b-p">${pending}</span>`:''}
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="curReviewerId=null;goTab('review')">切换</button>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    ${subs.length ? subs.map(s=>`
+      <div class="list-item" onclick="showReviewDetail('${s.id}')">
+        <div class="li-left">
+          <div class="li-id">${s.id} · <span class="city-tag" style="font-size:.68rem;padding:1px 6px">${s.city}</span></div>
+          <div class="li-title">${s.title}</div>
+          <div class="li-meta">${s.type} · ${s.createTime.substring(5,16)}</div>
+        </div>
+        <div class="li-right">
+          ${statusBadge(s.status)}
+          ${s.status==='pending'?'<span style="color:var(--primary);font-size:18px;margin-top:4px">›</span>':''}
+        </div>
+      </div>`).join('') : '<div class="empty"><div class="ei">📭</div><div class="et">暂无数据</div></div>'}
+  </div>`;
+}
+function mSelReviewer(id){
+  curReviewerId=id;
+  goTab('review');
+}
+function showReviewDetail(id){
+  const s=DB.getSubmissions().find(x=>x.id===id); if(!s)return;
+  const isPending=s.status==='pending';
+  sheet(`审核 · ${s.id}`,`
+    <div style="margin-bottom:10px">${statusBadge(s.status)}</div>
+    <div class="g2">
+      <div><div class="dl">地市</div><span class="city-tag">${s.city}</span></div>
+      <div><div class="dl">类型</div><div class="dv tsm">${s.type}</div></div>
+    </div>
+    <div class="sep"></div>
+    <div><div class="dl">标题</div><div class="dv fw7">${s.title}</div></div>
+    <div class="mt2"><div class="dl">内容</div><div class="dv tsm tmuted" style="line-height:1.7">${s.content}</div></div>
+    ${isPending?`
+      <div class="sep"></div>
+      <div class="f-grp" style="margin-bottom:12px"><label>审核备注（选填）</label><textarea id="mrn" rows="3" placeholder="填写意见……" style="resize:none"></textarea></div>
+      <div class="action-bar">
+        <button class="btn btn-danger" style="flex:1" onclick="mDoReview('${s.id}','rejected')">❌ 驳回</button>
+        <button class="btn btn-success" style="flex:1" onclick="mDoReview('${s.id}','approved')">✅ 通过</button>
+      </div>
+      <button class="btn btn-ghost btn-full mt2" onclick="closeSheet()">取消</button>`:`
+      ${s.note?`<div class="mt2"><div class="dl">审核备注</div><div style="background:var(--primary-l);padding:10px;border-radius:8px;font-size:.82rem">${s.note}</div></div>`:''}
+      <div class="action-bar mt3"><button class="btn btn-outline btn-full" onclick="closeSheet()">关闭</button></div>`}
+  `);
+}
+function mDoReview(id,action){
+  const note=document.getElementById('mrn')?.value||'';
+  const r=DB.getReviewers().find(x=>x.id===curReviewerId);
+  DB.reviewSubmission(id,action,note,r?.name||'');
+  closeSheet();
+  toast(action==='approved'?'✅ 已审核通过':'❌ 已驳回','ok');
+  goTab('review');
+}
+
+/* ===== PERMISSION ===== */
+function renderPermission(){
+  const reviewers=DB.getReviewers().filter(r=>r.id!=='SUPER');
+  return `
+  <div class="sec-hd">
+    <div class="sec-t">审核员列表</div>
+    <button class="btn btn-primary btn-sm" onclick="showAddRM()">+ 新增</button>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    ${reviewers.length ? reviewers.map(r=>`
+      <div class="reviewer-item" style="padding:12px 14px">
+        <div class="ri-left">
+          <div class="ri-name">👤 ${r.name}</div>
+          <div class="ri-cities">${r.cities.length?r.cities.join('、'):'未分配地市'}</div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="showEditRM('${r.id}')">编辑</button>
+        <button class="btn btn-ghost btn-sm" style="color:var(--danger)" onclick="delRM('${r.id}')">删除</button>
+      </div>`).join('') : '<div class="empty"><div class="ei">👤</div><div class="et">暂无审核员</div></div>'}
+  </div>
+  <div class="card mt2">
+    <div class="card-title"><div class="ct-ic">👑</div>超级管理员</div>
+    <div class="tsm tmuted" style="margin-bottom:8px">默认拥有全部地市权限</div>
+    <div>${CITIES.map(c=>`<span class="city-tag all">${c}</span>`).join('')}</div>
+  </div>`;
+}
+function showAddRM(){
+  sheet('新增审核员',`
+    <div class="f-grp" style="margin-bottom:14px"><label>姓名 <span class="req">*</span></label><input id="rname" placeholder="审核员姓名" /></div>
+    <div class="f-grp"><label>可审核地市</label>
+      <div class="city-cbs" id="rcities" style="grid-template-columns:repeat(3,1fr)">
+        ${CITIES.map(c=>`<div class="city-cb" onclick="toggleCb(this)">${c}</div>`).join('')}
+      </div>
+    </div>
+    <div class="action-bar mt3">
+      <button class="btn btn-outline" style="flex:1" onclick="closeSheet()">取消</button>
+      <button class="btn btn-primary" style="flex:1" onclick="saveMRM()">保存</button>
+    </div>`);
+}
+function toggleCb(el){el.classList.toggle('checked')}
+function saveMRM(){
+  const name=document.getElementById('rname')?.value.trim();
+  if(!name){toast('请填写姓名','err');return;}
+  const cities=[...document.querySelectorAll('#rcities .city-cb.checked')].map(el=>el.textContent);
+  DB.addReviewer(name,cities); closeSheet(); toast('已添加','ok'); goTab('permission');
+}
+function showEditRM(id){
+  const r=DB.getReviewers().find(x=>x.id===id);
+  sheet(`编辑权限 · ${r.name}`,`
+    <div class="city-cbs" id="ecities">
+      ${CITIES.map(c=>`<div class="city-cb ${r.cities.includes(c)?'checked':''}" onclick="toggleCb(this)">${c}</div>`).join('')}
+    </div>
+    <div class="action-bar mt3">
+      <button class="btn btn-outline" style="flex:1" onclick="closeSheet()">取消</button>
+      <button class="btn btn-primary" style="flex:1" onclick="saveEditRM('${id}')">保存</button>
+    </div>`);
+}
+function saveEditRM(id){
+  const cities=[...document.querySelectorAll('#ecities .city-cb.checked')].map(el=>el.textContent);
+  DB.updateReviewerCities(id,cities); closeSheet(); toast('已更新','ok'); goTab('permission');
+}
+function delRM(id){
+  if(!confirm('确定删除该审核员？'))return;
+  DB.deleteReviewer(id); toast('已删除','info'); goTab('permission');
+}
+
+/* ===== PUBLISH ===== */
+function renderPublish(){
+  const list=DB.getPublishes().filter(p=>p.published).sort((a,b)=>b.month.localeCompare(a.month));
+  return `
+  <div class="sec-hd">
+    <div class="sec-t">月度成果</div>
+    <button class="btn btn-ghost btn-sm" onclick="showAdminSheet()">⚙️ 管理</button>
+  </div>
+  <div class="poster-list">
+    ${list.length ? list.map(p=>`
+      <div class="poster-card" onclick="showMPoster('${p.id}')">
+        ${p.posterUrl?`<img class="p-img" src="${p.posterUrl}" alt="poster" style="object-fit:cover">`:`<div class="p-img">📊</div>`}
+        <div class="p-body">
+          <div class="p-mo">${p.month}</div>
+          <div class="p-ttl">${p.title}</div>
+          <div class="p-stat">本月解决 <strong>${p.solved}</strong> 条 · ${p.publisher}</div>
+        </div>
+      </div>`).join('') : '<div class="card"><div class="empty"><div class="ei">📋</div><div class="et">暂无月度发布</div></div></div>'}
+  </div>`;
+}
+function showMPoster(id){
+  const p=DB.getPublishes().find(x=>x.id===id); if(!p)return;
+  sheet(p.title,`
+    <div style="text-align:center;margin-bottom:14px">
+      <div style="background:linear-gradient(135deg,#5b6af0,#8b5cf6);color:#fff;border-radius:12px;padding:20px">
+        <div style="font-size:2.2rem;font-weight:800">${p.solved}</div>
+        <div style="opacity:.8;font-size:.88rem">本月谏言解决数</div>
+        <div style="font-size:.78rem;opacity:.6;margin-top:2px">${p.month}</div>
+      </div>
+    </div>
+    ${p.posterUrl?`<div style="border-radius:10px;overflow:hidden;margin-bottom:12px"><img src="${p.posterUrl}" style="width:100%;max-height:220px;object-fit:contain;background:#f0f0f0" alt="海报"></div>`:''}
+    <div><div class="dl">总结说明</div><div class="dv tsm" style="line-height:1.7">${p.summary||'—'}</div></div>
+    <div class="g2 mt2">
+      <div><div class="dl">发布人</div><div class="dv tsm">${p.publisher}</div></div>
+      <div><div class="dl">时间</div><div class="dv tsm">${p.publishTime.substring(0,10)}</div></div>
+    </div>
+    <div class="action-bar mt3"><button class="btn btn-outline btn-full" onclick="closeSheet()">关闭</button></div>`);
+}
+
+/* ===== ADMIN (sheet) ===== */
+function showAdminSheet(){
+  const list=DB.getPublishes().sort((a,b)=>b.month.localeCompare(a.month));
+  sheet('发布管理',`
+    <button class="btn btn-primary btn-full" style="margin-bottom:14px" onclick="closeSheet();showAddPM()">+ 新建发布</button>
+    <div style="max-height:50vh;overflow-y:auto">
+      ${list.map(p=>`
+        <div style="padding:11px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px">
+          <div style="flex:1;min-width:0">
+            <div class="fw7 tsm" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.title}</div>
+            <div class="tsm tmuted">${p.month} · 解决${p.solved}条</div>
+          </div>
+          ${p.published?'<span class="badge b-a" style="font-size:.7rem">已发布</span>':'<span class="badge b-p" style="font-size:.7rem">草稿</span>'}
+          <button class="btn btn-outline btn-sm" onclick="tP('${p.id}')">${p.published?'撤回':'发布'}</button>
+          <button class="btn btn-ghost btn-sm" style="color:var(--danger);padding:7px 8px" onclick="dP('${p.id}')">🗑</button>
+        </div>`).join('')}
+    </div>`);
+}
+function tP(id){DB.togglePublish(id);closeSheet();toast('已更新','info');goTab('publish')}
+function dP(id){if(!confirm('确定删除？'))return;DB.deletePublish(id);closeSheet();toast('已删除','info');goTab('publish')}
+
+let _mPosterUrl='';
+function showAddPM(){
+  _mPosterUrl='';
+  sheet('新建月度发布',`
+    <div class="f-grp"><label>标题 <span class="req">*</span></label><input id="mpt" placeholder="如：2026年3月月度成果" /></div>
+    <div class="f-grp"><label>月份 <span class="req">*</span></label><input id="mpm" type="month" value="${new Date().toISOString().substring(0,7)}" /></div>
+    <div class="f-grp"><label>本月解决数 <span class="req">*</span></label><input id="mps" type="number" min="0" placeholder="0" /></div>
+    <div class="f-grp"><label>发布人 <span class="req">*</span></label><input id="mppub" value="超级管理员" /></div>
+    <div class="f-grp"><label>总结说明</label><textarea id="mpsum" rows="3" style="resize:none" placeholder="本月总结……"></textarea></div>
+    <div class="f-grp">
+      <label>海报图片</label>
+      <div class="upload-area" onclick="document.getElementById('mpf').click()">
+        <input type="file" id="mpf" accept="image/*" style="display:none" onchange="mprevP(this)" />
+        <div style="font-size:28px;margin-bottom:6px">🖼️</div>
+        <div class="tmuted tsm">点击上传 · PNG/JPG/WebP</div>
+      </div>
+      <div id="mpp" style="display:none;margin-top:8px;border-radius:10px;overflow:hidden"></div>
+    </div>
+    <div class="action-bar">
+      <button class="btn btn-outline" style="flex:1" onclick="closeSheet()">取消</button>
+      <button class="btn btn-ghost" style="flex:1" onclick="saveMPForm(false)">草稿</button>
+      <button class="btn btn-primary" style="flex:1" onclick="saveMPForm(true)">发布</button>
+    </div>`);
+}
+function mprevP(input){
+  const f=input.files[0]; if(!f)return;
+  const r=new FileReader(); r.onload=e=>{
+    _mPosterUrl=e.target.result;
+    const el=document.getElementById('mpp'); el.style.display='block';
+    el.innerHTML=`<img src="${_mPosterUrl}" style="width:100%;max-height:160px;object-fit:contain;background:#f0f0f0" alt="预览">`;
+  }; r.readAsDataURL(f);
+}
+function saveMPForm(pub){
+  const title=document.getElementById('mpt')?.value.trim();
+  const month=document.getElementById('mpm')?.value;
+  const solved=parseInt(document.getElementById('mps')?.value||'0');
+  const publisher=document.getElementById('mppub')?.value.trim();
+  const summary=document.getElementById('mpsum')?.value.trim();
+  if(!title||!month||!publisher){toast('请填写必填字段','err');return;}
+  DB.addPublish({title,month,solved,summary:summary||'',posterUrl:_mPosterUrl||'',publisher,published:pub});
+  _mPosterUrl=''; closeSheet(); toast(pub?'发布成功':'已保存草稿','ok'); goTab('publish');
+}
+
+/* ===== Init ===== */
+initSeedData(); goTab('home');
+</script>
+</body>
+</html>
